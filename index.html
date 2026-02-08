@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MALFONO Rechnung Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header class="app-header">
+            <h1>🧾 MALFONO Rechnung Generator</h1>
+            <p>Erstellen Sie professionelle Rechnungen in wenigen Minuten</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Form Section -->
+            <div class="form-section">
+                <div class="action-buttons-top">
+                    <button onclick="saveDraft()" class="btn btn-secondary">💾 Entwurf speichern</button>
+                    <button onclick="loadDraft()" class="btn btn-secondary">📂 Entwurf laden</button>
+                    <button onclick="clearForm()" class="btn btn-danger">🗑️ Formular leeren</button>
+                </div>
+
+                <form id="invoiceForm">
+                    <!-- Company Information -->
+                    <section class="form-card">
+                        <h2>Firmeninformationen</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="companyName">Firmenname *</label>
+                                <input type="text" id="companyName" value="MALFONO Transport" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ownerName">Inhaber *</label>
+                                <input type="text" id="ownerName" value="Ameer Madeed" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="companyStreet">Straße *</label>
+                                <input type="text" id="companyStreet" value="Schloss Strasse 61a" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="companyCity">PLZ / Stadt *</label>
+                                <input type="text" id="companyCity" value="12165 Berlin" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="companyPhone">Telefon</label>
+                                <input type="tel" id="companyPhone" value="00491728081740">
+                            </div>
+                            <div class="form-group">
+                                <label for="companyEmail">E-Mail</label>
+                                <input type="email" id="companyEmail" value="Ameermadeed@outlook.com">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="taxId">Steuer-Nr.</label>
+                                <input type="text" id="taxId" value="20/429/01878">
+                            </div>
+                            <div class="form-group">
+                                <label for="bankName">Bank</label>
+                                <input type="text" id="bankName" value="Berliner Sparkasse">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="iban">IBAN *</label>
+                                <input type="text" id="iban" value="DE38100500001076914710" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="bic">BIC</label>
+                                <input type="text" id="bic" value="BELADEBEXXX">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Customer Information -->
+                    <section class="form-card">
+                        <h2>Kundeninformationen</h2>
+                        <div class="customer-management">
+                            <div class="form-group">
+                                <label for="savedCustomers">Gespeicherte Kunden</label>
+                                <select id="savedCustomers" onchange="loadCustomer()">
+                                    <option value="">-- Kunde auswählen --</option>
+                                </select>
+                            </div>
+                            <div class="customer-actions">
+                                <button type="button" onclick="saveCustomer()" class="btn btn-secondary btn-sm">💾 Kunde
+                                    speichern</button>
+                                <button type="button" onclick="deleteCustomer()" class="btn btn-danger btn-sm">🗑️ Kunde
+                                    löschen</button>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="customerName">Kundenname *</label>
+                                <input type="text" id="customerName" value="Wakim Bauservice" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="customerContact">Kontaktperson</label>
+                                <input type="text" id="customerContact" value="Brend Klebs">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="customerStreet">Straße</label>
+                                <input type="text" id="customerStreet" value="Romania-Rolland-Str. 37e">
+                            </div>
+                            <div class="form-group">
+                                <label for="customerCity">PLZ / Stadt</label>
+                                <input type="text" id="customerCity" value="13089 Berlin">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="projectLocation">Bauvorhaben / Ort</label>
+                                <input type="text" id="projectLocation" value="Strasse 61a, 12165 Berlin">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Invoice Details -->
+                    <section class="form-card">
+                        <h2>Rechnungsdetails</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="invoiceNumber">Rechnung Nr. *</label>
+                                <input type="text" id="invoiceNumber" value="126020098" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="invoiceDate">Rechnungsdatum *</label>
+                                <input type="date" id="invoiceDate" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="serviceDate">Leistungsdatum *</label>
+                                <input type="date" id="serviceDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="taxRate">MwSt.-Satz (%)</label>
+                                <input type="number" id="taxRate" value="0" min="0" max="100" step="0.01">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Line Items -->
+                    <section class="form-card">
+                        <h2>Positionen</h2>
+                        <div class="table-responsive">
+                            <table id="lineItemsTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 5%">Pos.</th>
+                                        <th style="width: 35%">Beschreibung</th>
+                                        <th style="width: 10%">Menge</th>
+                                        <th style="width: 15%">Einheit</th>
+                                        <th style="width: 15%">E-Preis (€)</th>
+                                        <th style="width: 15%">G-Preis (€)</th>
+                                        <th style="width: 5%"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lineItemsBody">
+                                    <!-- Line items will be added here dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addLineItem()" class="btn btn-secondary">➕ Position
+                            hinzufügen</button>
+
+                        <div class="totals-section">
+                            <div class="totals-row">
+                                <span>Summe netto:</span>
+                                <span id="netTotal">0.00 €</span>
+                            </div>
+                            <div class="totals-row">
+                                <span id="taxLabel">0% MwSt.:</span>
+                                <span id="taxAmount">0.00 €</span>
+                            </div>
+                            <div class="totals-row">
+                                <span>Summe brutto:</span>
+                                <span id="grossTotal">0.00 €</span>
+                            </div>
+                            <div class="totals-row total-row">
+                                <span><strong>Gesamtbetrag:</strong></span>
+                                <span id="finalTotal"><strong>0.00 €</strong></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Additional Notes -->
+                    <section class="form-card">
+                        <h2>Zusätzliche Hinweise (optional)</h2>
+                        <div class="form-group full-width">
+                            <label for="additionalNotes">Anmerkungen</label>
+                            <textarea id="additionalNotes" rows="3"
+                                placeholder="z.B. Zahlungsbedingungen, zusätzliche Informationen...">Der Rechnungsbetrag ist innerhalb von 14 Tagen nach Zugang fällig.</textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>
+                                <input type="checkbox" id="smallBusiness" checked>
+                                Kleinunternehmerregelung (§19 UStG) - keine Umsatzsteuer
+                            </label>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>
+                                <input type="checkbox" id="automaticInvoice" checked>
+                                Automatische Rechnung - Dieses Dokument wurde maschinell erstellt und ist ohne
+                                Unterschrift gültig
+                            </label>
+                        </div>
+                    </section>
+                </form>
+
+                <div class="action-buttons">
+                    <button onclick="generatePDF()" class="btn btn-primary">📄 PDF generieren</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
